@@ -1,0 +1,61 @@
+---
+title: "sds_final"
+author: "Somya Lunavat"
+date: "2026-03-12"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+opts_chunk$set(tidy.opts=list(width.cutoff=40),tidy=TRUE)
+library(ggplot2)
+library(tidyverse)
+library(ggpubr)
+library(mosaic)
+```
+### Sample Distribution - Draw 2 histograms for weights, one for whole dataset one grouped by gender
+
+```{r}
+sp = read.csv('sparrow (2).csv')
+
+hist(sp$Wt, main="Histogram of weights for sparrows", xlab = "weight", col = "lightblue")
+
+dif = diffmean(sp$Wt ~ Sex, data= resample(sp)) 
+
+ggplot(sp, aes(x=Wt, fill = Sex)) + geom_histogram() + labs(title = "Histogram of weights for sparrows by gender", x="weight")
+
+
+```
+
+### Hypotheses
+
+H0: There is no statistically significant difference between the mean weight of male and female sparrows
+H1: The mean weight of male sparrows is significantly greater than that of female sparrows
+
+###Sampling Distribution
+
+```{r}
+boot_sp = do(10000) * diffmean(sp$Wt ~ Sex, data= resample(sp))
+
+ggplot(boot_sp, aes(x=diffmean)) + geom_histogram(bins = 50, color="lightgreen", fill="lightpink") + labs(title = "bootstrap sampling dist.", x = "difference in mean sparrow weights", y="frequency")
+```
+
+### Confidance Interval
+```{r}
+confint = quantile(boot_sp$diffmean, prob = c(0.025, 0.975))
+confint
+```
+
+
+### Conclusion
+Through our confidence interval, we are 95% confidant that the confidence interval from -0.2388 to 0.2455 captures the true difference mean between male and female sparrow weights Since the confidence interval does include 0 in its range, we can assume that at the 5% level of significance there is not a statistically significant difference in mean difference of weights between male and female sparrows.
+
+
+### p-val
+
+```{r}
+x = mean(sp$Head[sp$Sex == "Male"]) - mean(sp$Head[sp$Sex == "Female"])
+p_val = mean(abs(boot_sp) - abs(x))
+p_val
+```

@@ -1,0 +1,30 @@
+---
+title: "somya_lunavat_SDS315_MidTerm_PeaPlant"
+author: "Somya Lunavat"
+date: "2026-03-12"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## simulate 10000 samples
+
+```{r}
+
+test_stat = 7815
+for (i in 1:10000){
+  stats = sample((9:3:3:1))
+}
+
+complete_stats = data.frame(stats)
+ggplot(stats, aes(x = stats)) + geom_histogram(bins = 20, col = "black", fill = "blue") + labs(x = "sample plant means", title = "Histogram of Test Statistic Distribution" )
+
+p_value = mean(abs(stats) >= abs(test_stat))
+
+
+```
+
+
+At a 0.05 significance level, we fail to reject the null hypothesis based on the calculated p value
